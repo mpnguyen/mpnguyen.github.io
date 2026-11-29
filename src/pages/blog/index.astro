@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPublishedPosts } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<Base title="Blog" description="Notes on frontend engineering, Web3 and things I am learning.">
+  <h1>Blog</h1>
+  <p class="muted lead">Notes on frontend engineering, Web3 and things I am learning.</p>
+  {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">No posts yet. Soon.</p>}
+</Base>
+
+<style>
+  h1 {
+    font-size: 2.25rem;
+    margin: 1rem 0 0.5rem;
+  }
+
+  .lead {
+    margin: 0 0 2.5rem;
+  }
+</style>

@@ -1,0 +1,263 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { profile, skills, experience, education, formatRange } from '../data/cv';
+import { getPublishedPosts } from '../lib/posts';
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+---
+
+<Base>
+  <section class="intro">
+    <h1>{profile.name}</h1>
+    <p class="role muted">{profile.role} · {profile.location}</p>
+    {profile.summary.map((p) => <p>{p}</p>)}
+    <p class="contact">
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      <a href={profile.github} rel="me noopener">GitHub</a>
+      {profile.linkedin && <a href={profile.linkedin} rel="me noopener">LinkedIn</a>}
+    </p>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="block no-print">
+        <h2 class="eyebrow">Writing</h2>
+        <PostList posts={posts} />
+        <p class="more">
+          <a href="/blog/">All posts →</a>
+        </p>
+      </section>
+    )
+  }
+
+  <section class="block">
+    <h2 class="eyebrow">Experience</h2>
+    {
+      experience.map((job) => (
+        <article class="job">
+          <header class="job-head">
+            <div>
+              <h3>{job.company}</h3>
+              <p class="muted">
+                {job.role}
+                {job.companyNote && <span class="note"> · {job.companyNote}</span>}
+              </p>
+            </div>
+            <span class="dates">{formatRange(job.start, job.end)}</span>
+          </header>
+          {job.summary && <p class="job-summary">{job.summary}</p>}
+          {job.projects.length > 0 && (
+            <ul class="projects">
+              {job.projects.map((p) => (
+                <li>
+                  <div class="project-head">
+                    <h4>
+                      {p.url ? (
+                        <a href={p.url} target="_blank" rel="noopener">
+                          {p.name}
+                        </a>
+                      ) : (
+                        p.name
+                      )}
+                      {p.formerly && <span class="formerly">formerly {p.formerly}</span>}
+                    </h4>
+                    <span class="dates">{formatRange(p.start, p.end)}</span>
+                  </div>
+                  <p>{p.description}</p>
+                  <ul class="tags">
+                    {p.stack.map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="block">
+    <h2 class="eyebrow">Skills</h2>
+    <dl class="skills">
+      {
+        skills.map((s) => (
+          <>
+            <dt>{s.group}</dt>
+            <dd>{s.items.join(', ')}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="block">
+    <h2 class="eyebrow">Education</h2>
+    {
+      education.map((e) => (
+        <div class="job-head">
+          <div>
+            <h3>{e.school}</h3>
+            <p class="muted">{e.degree}</p>
+          </div>
+          <span class="dates">
+            {e.start} – {e.end}
+          </span>
+        </div>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .intro h1 {
+    font-size: clamp(2.25rem, 7vw, 3rem);
+    margin: 1rem 0 0.25rem;
+  }
+
+  .role {
+    margin: 0 0 1.75rem;
+  }
+
+  .intro p {
+    max-width: 38rem;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .block {
+    margin-top: 4.5rem;
+  }
+
+  .more {
+    margin: 1rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .job + .job {
+    margin-top: 3rem;
+  }
+
+  .job-head,
+  .project-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  .job-head h3 {
+    font-size: 1.375rem;
+    margin: 0;
+  }
+
+  .job-head p {
+    margin: 0.125rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .note {
+    color: var(--faint);
+  }
+
+  .dates {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+
+  .job-summary {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+  }
+
+  .projects {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0 0 0 1rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .projects > li + li {
+    margin-top: 1.5rem;
+  }
+
+  .projects h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .projects p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .formerly {
+    margin-left: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--faint);
+  }
+
+  .skills {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 0.625rem 1rem;
+    margin: 0;
+  }
+
+  .skills dt {
+    color: var(--faint);
+    font-size: 0.9375rem;
+  }
+
+  .skills dd {
+    margin: 0;
+  }
+
+  @media (max-width: 34rem) {
+    .job-head,
+    .project-head {
+      flex-direction: column;
+    }
+
+    .skills {
+      grid-template-columns: 1fr;
+      gap: 0.125rem;
+    }
+
+    .skills dd {
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  @media print {
+    .block {
+      margin-top: 1.75rem;
+    }
+
+    .job + .job {
+      margin-top: 1.25rem;
+    }
+
+    .projects > li {
+      break-inside: avoid;
+    }
+
+    .projects > li + li {
+      margin-top: 0.75rem;
+    }
+  }
+</style>
