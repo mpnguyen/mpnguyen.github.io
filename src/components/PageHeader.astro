@@ -1,0 +1,71 @@
+---
+// Shared page header: terminal-style path, serif title, optional lead,
+// over the same dotted grid as the home hero.
+interface Props {
+  path: string; // e.g. "~/cv"
+  title: string;
+  lead?: string;
+}
+
+const { path, title, lead } = Astro.props;
+---
+
+<header class="page-header grid-bg">
+  <p class="path no-print"><span class="prompt">❯</span> cd {path}</p>
+  <div class="row">
+    <h1>{title}</h1>
+    <slot name="actions" />
+  </div>
+  {lead && <p class="lead">{lead}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-header {
+    padding: 2rem 0 0.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .path {
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+
+  .prompt {
+    color: var(--accent);
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 5.5vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .lead {
+    margin: 0.75rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--muted);
+    max-width: var(--measure);
+  }
+
+  @media print {
+    .page-header {
+      padding: 0;
+      margin-bottom: 1rem;
+    }
+
+    .page-header::before {
+      display: none;
+    }
+  }
+</style>

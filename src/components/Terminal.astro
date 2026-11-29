@@ -1,0 +1,215 @@
+---
+// Animated terminal for the home page hero.
+// The full transcript is rendered as HTML (works without JS and for screen
+// readers); the script replays it with a typing effect.
+import { profile } from '../data/cv';
+
+type Step = { cmd: string; out: string[]; ai?: boolean };
+
+const steps: Step[] = [
+  { cmd: 'whoami', out: [`${profile.name.toLowerCase().replace(' ', '.')} · frontend engineer @ LINE`] },
+  { cmd: 'cat stack.txt', out: ['typescript  react  redux  next.js', 'vue  react-native  webgl  canvas'] },
+  { cmd: 'git log --oneline | head -3', out: ['a1f9e2c ship unifi (formerly dapp portal)', '7c03b8d kaia wallet extension', '4e21d9a dosi: checkout + profile'] },
+  {
+    cmd: 'ai ask "why work with phu?"',
+    out: ['10 years of frontend: React, Vue, mobile and extensions.', 'Makes complex flows feel simple. Ships, then maintains.'],
+    ai: true,
+  },
+];
+---
+
+<div class="term" role="region" aria-label="Terminal introduction">
+  <div class="bar" aria-hidden="true">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="title">~/phu — zsh</span>
+  </div>
+  <div class="screen" data-steps={JSON.stringify(steps)}>
+    {
+      steps.map((s) => (
+        <>
+          <p class="line">
+            <span class="prompt">❯</span> <span class="cmd">{s.cmd}</span>
+          </p>
+          {s.out.map((o) => (
+            <p class={s.ai ? 'out ai' : 'out'}>{o}</p>
+          ))}
+        </>
+      ))
+    }
+    <p class="line"><span class="prompt">❯</span> <span class="caret"></span></p>
+  </div>
+</div>
+
+<script>
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  async function play(screen: HTMLElement) {
+    const steps: { cmd: string; out: string[]; ai?: boolean }[] = JSON.parse(screen.dataset.steps!);
+    screen.innerHTML = '';
+    screen.setAttribute('aria-hidden', 'true');
+
+    const add = (cls: string, html = '') => {
+      const p = document.createElement('p');
+      p.className = cls;
+      p.innerHTML = html;
+      screen.appendChild(p);
+      return p;
+    };
+
+    for (const step of steps) {
+      const line = add('line', '<span class="prompt">❯</span> <span class="cmd"></span><span class="caret"></span>');
+      const cmd = line.querySelector('.cmd')!;
+      await sleep(450);
+      for (const ch of step.cmd) {
+        cmd.textContent += ch;
+        await sleep(28 + Math.random() * 55);
+      }
+      await sleep(250);
+      line.querySelector('.caret')?.remove();
+
+      if (step.ai) {
+        const think = add('out ai thinking', 'thinking<span class="dots"></span>');
+        await sleep(1100);
+        think.remove();
+        for (const text of step.out) {
+          const p = add('out ai');
+          // Stream word by word, like a model response.
+          for (const word of text.split(' ')) {
+            p.textContent += (p.textContent ? ' ' : '') + word;
+            await sleep(45 + Math.random() * 70);
+          }
+        }
+      } else {
+        for (const text of step.out) {
+          add('out', '');
+          screen.lastElementChild!.textContent = text;
+          await sleep(70);
+        }
+      }
+    }
+    add('line', '<span class="prompt">❯</span> <span class="caret"></span>');
+  }
+
+  const screen = document.querySelector<HTMLElement>('.term .screen');
+  if (screen && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Keep the box height stable while the text is re-typed.
+    screen.style.minHeight = `${screen.offsetHeight}px`;
+    play(screen);
+  }
+</script>
+
+<style>
+  .term {
+    --t-bg: #0d1117;
+    --t-bar: #161b22;
+    --t-text: #c9d1d9;
+    --t-dim: #6e7681;
+    --t-green: #7ee2b8;
+    --t-purple: #c4a7ff;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--t-bg);
+    border: 1px solid #30363d;
+    box-shadow:
+      0 30px 60px -30px rgb(0 0 0 / 0.55),
+      0 0 0 1px rgb(255 255 255 / 0.02) inset;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--t-text);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.875rem;
+    background: var(--t-bar);
+    border-bottom: 1px solid #30363d;
+  }
+
+  .dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+  }
+
+  .r { background: #ff5f57; }
+  .y { background: #febc2e; }
+  .g { background: #28c840; }
+
+  .title {
+    flex: 1;
+    margin-right: 2.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--t-dim);
+  }
+
+  .screen {
+    padding: 1rem 1.125rem 1.25rem;
+    overflow-x: auto;
+  }
+
+  .screen :global(p) {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .screen :global(.line) {
+    margin-top: 0.5rem;
+  }
+
+  .screen :global(.line:first-child) {
+    margin-top: 0;
+  }
+
+  .screen :global(.prompt) {
+    color: var(--t-green);
+  }
+
+  .screen :global(.out) {
+    color: var(--t-dim);
+  }
+
+  .screen :global(.out.ai) {
+    color: var(--t-purple);
+  }
+
+  .screen :global(.out.ai)::before {
+    content: '✦ ';
+  }
+
+  .screen :global(.thinking .dots)::after {
+    content: '';
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+
+  .screen :global(.caret) {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    margin-left: 1px;
+    vertical-align: text-bottom;
+    background: var(--t-green);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  @keyframes dots {
+    0% { content: ''; }
+    25% { content: '.'; }
+    50% { content: '..'; }
+    75% { content: '...'; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen :global(.caret) {
+      animation: none;
+    }
+  }
+</style>

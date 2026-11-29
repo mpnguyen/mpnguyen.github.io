@@ -3,7 +3,8 @@ import { profile } from '../data/cv';
 
 const path = Astro.url.pathname;
 const links = [
-  { href: '/', label: 'About' },
+  { href: '/', label: 'Home' },
+  { href: '/cv/', label: 'CV' },
   { href: '/blog/', label: 'Blog' },
 ];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
@@ -31,10 +32,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   const btn = document.querySelector<HTMLButtonElement>('.theme-toggle');
   btn?.addEventListener('click', () => {
     const root = document.documentElement;
-    const current =
-      root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    const next = current === 'dark' ? 'light' : 'dark';
+    // Dark unless the visitor switched to light.
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
     root.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#fbfaf7' : '#141413');
     try {
       localStorage.setItem('theme', next);
     } catch {}

@@ -1,15 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
 ---
 
 <Base title="Not found">
-  <h1>Page not found</h1>
-  <p class="muted">That page doesn’t exist. <a href="/">Go home</a> or read the <a href="/blog/">blog</a>.</p>
+  <PageHeader path={Astro.url.pathname} title="404" lead="bash: no such file or directory.">
+    <p class="links">
+      <a href="/">Go home</a> or read the <a href="/blog/">blog</a>.
+    </p>
+  </PageHeader>
 </Base>
 
 <style>
-  h1 {
-    font-size: 2.25rem;
-    margin: 1rem 0 0.5rem;
+  .links {
+    margin-top: 1.5rem;
   }
 </style>

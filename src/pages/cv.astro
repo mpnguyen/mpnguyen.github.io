@@ -1,0 +1,284 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { profile, skills, experience, education, formatRange } from '../data/cv';
+---
+
+<Base title="CV" description={`CV of ${profile.name}, ${profile.role} in ${profile.location}.`}>
+  <PageHeader path="~/cv" title={profile.name} lead={`${profile.role} · ${profile.location}`}>
+    <button slot="actions" type="button" class="btn no-print" onclick="window.print()">save as pdf</button>
+    <div class="summary">
+      {profile.summary.map((p) => <p>{p}</p>)}
+    </div>
+  </PageHeader>
+
+  <div class="layout">
+  <section class="main">
+    <h2 class="eyebrow">Experience</h2>
+    {
+      experience.map((job) => (
+        <article class="job">
+          <header class="job-head">
+            <div>
+              <h3>{job.company}</h3>
+              <p class="muted">
+                {job.role}
+                {job.companyNote && <span class="note"> · {job.companyNote}</span>}
+              </p>
+            </div>
+            <span class="dates">{formatRange(job.start, job.end)}</span>
+          </header>
+          {job.summary && <p class="job-summary">{job.summary}</p>}
+          {job.projects.length > 0 && (
+            <ul class="projects">
+              {job.projects.map((p) => (
+                <li>
+                  <div class="project-head">
+                    <h4>
+                      {p.url ? (
+                        <a href={p.url} target="_blank" rel="noopener">
+                          {p.name}
+                        </a>
+                      ) : (
+                        p.name
+                      )}
+                      {p.formerly && <span class="formerly">formerly {p.formerly}</span>}
+                    </h4>
+                    <span class="dates">{formatRange(p.start, p.end)}</span>
+                  </div>
+                  <p>{p.description}</p>
+                  <ul class="tags">
+                    {p.stack.map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))
+    }
+  </section>
+
+
+    <aside class="side">
+      <section>
+        <h2 class="eyebrow">Contact</h2>
+        <ul class="contact">
+          <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+          <li><a href={profile.github} rel="me noopener">GitHub</a></li>
+          {profile.linkedin && <li><a href={profile.linkedin} rel="me noopener">LinkedIn</a></li>}
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="eyebrow">Skills</h2>
+        {
+          skills.map((s) => (
+            <div class="skill-group">
+              <h3>{s.group}</h3>
+              <ul class="tags">
+                {s.items.map((i) => (
+                  <li>{i}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2 class="eyebrow">Education</h2>
+        {
+          education.map((e) => (
+            <div class="edu">
+              <h3>{e.school}</h3>
+              <p>{e.degree}</p>
+              <p class="dates">
+                {e.start} – {e.end}
+              </p>
+            </div>
+          ))
+        }
+      </section>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .summary {
+    margin-top: 1.5rem;
+    max-width: 46rem;
+  }
+
+  .summary p {
+    margin: 0 0 1rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .side {
+    position: sticky;
+    top: 2rem;
+    display: grid;
+    gap: 2.5rem;
+    padding-left: 2rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .side h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .contact {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    word-break: break-word;
+  }
+
+  .skill-group + .skill-group {
+    margin-top: 1.25rem;
+  }
+
+  .skill-group .tags {
+    margin-top: 0.5rem;
+  }
+
+  .edu p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .job + .job {
+    margin-top: 3rem;
+  }
+
+  .job-head,
+  .project-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  .job-head h3 {
+    font-size: 1.375rem;
+    margin: 0;
+  }
+
+  .job-head p {
+    margin: 0.125rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .note {
+    color: var(--faint);
+  }
+
+  .dates {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+
+  .job-summary {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+  }
+
+  .projects {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0 0 0 1rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .projects > li + li {
+    margin-top: 1.5rem;
+  }
+
+  .projects h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .projects p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .formerly {
+    margin-left: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--faint);
+  }
+
+  @media (max-width: 52rem) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 3.5rem;
+    }
+
+    .side {
+      position: static;
+      padding-left: 0;
+      border-left: 0;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .job-head,
+    .project-head {
+      flex-direction: column;
+    }
+
+  }
+
+  @media print {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 13rem;
+      gap: 2rem;
+    }
+
+    .side {
+      position: static;
+      padding: 0 0 0 1rem;
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .job + .job {
+      margin-top: 1.25rem;
+    }
+
+    .projects > li {
+      break-inside: avoid;
+    }
+
+    .projects > li + li {
+      margin-top: 0.75rem;
+    }
+  }
+</style>

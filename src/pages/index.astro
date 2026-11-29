@@ -1,263 +1,434 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
-import { profile, skills, experience, education, formatRange } from '../data/cv';
+import Terminal from '../components/Terminal.astro';
+import { profile, featured } from '../data/cv';
 import { getPublishedPosts } from '../lib/posts';
 
 const posts = (await getPublishedPosts()).slice(0, 3);
+const yearsBuilding = new Date().getFullYear() - 2016;
+const yearsAtLine = new Date().getFullYear() - 2020;
+
+const words = ['web apps.', 'browser extensions.', 'apps inside LINE.', 'UIs people trust.'];
+
+const facts = [
+  { value: `${yearsBuilding}+`, label: 'years building for the web' },
+  { value: `${yearsAtLine}+`, label: 'years at LINE / LY Corporation' },
+  { value: '15', label: 'products shipped: web, mobile and extensions' },
+];
 ---
 
 <Base>
-  <section class="intro">
-    <h1>{profile.name}</h1>
-    <p class="role muted">{profile.role} · {profile.location}</p>
-    {profile.summary.map((p) => <p>{p}</p>)}
-    <p class="contact">
-      <a href={`mailto:${profile.email}`}>{profile.email}</a>
-      <a href={profile.github} rel="me noopener">GitHub</a>
-      {profile.linkedin && <a href={profile.linkedin} rel="me noopener">LinkedIn</a>}
-    </p>
+  <section class="hero grid-bg">
+    <div class="hero-text">
+      <p class="hello"><span class="status"></span>now shipping: unifi @ LINE</p>
+      <h1>
+        Hi, I’m {profile.name.split(' ')[0]}.<br />
+        I build <span class="typed" data-words={JSON.stringify(words)}>{words[0]}</span><span class="cursor" aria-hidden="true"></span>
+      </h1>
+      <p class="lead">
+        {profile.role} at LINE in {profile.location}. Currently shipping Unifi and the Kaia Wallet
+        extension.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="/cv/"><span class="dim">~/</span>cv</a>
+        <a class="btn" href="/blog/"><span class="dim">~/</span>blog</a>
+      </div>
+      <ul class="social">
+        <li><a href={profile.github} rel="me noopener">GitHub</a></li>
+        {profile.linkedin && <li><a href={profile.linkedin} rel="me noopener">LinkedIn</a></li>}
+        <li><a href={`mailto:${profile.email}`}>Email</a></li>
+      </ul>
+    </div>
+    <Terminal />
+  </section>
+
+  <ul class="facts">
+    {
+      facts.map((f) => (
+        <li>
+          <strong>{f.value}</strong>
+          <span>{f.label}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>Selected work</h2>
+      <a href="/cv/">Full experience →</a>
+    </div>
+    <ul class="work">
+      {
+        featured.map((p) => (
+          <li class="card" style={`--hue: ${p.hue}`}>
+            <div class="art" aria-hidden="true">
+              <span>{p.glyph}</span>
+            </div>
+            <div class="card-body">
+              <p class="card-meta">
+                {p.org} · {p.period}
+              </p>
+              <h3>
+                {p.url ? (
+                  <a href={p.url} target="_blank" rel="noopener" class="card-link">
+                    {p.name}
+                  </a>
+                ) : (
+                  p.name
+                )}
+                {p.formerly && <span class="formerly">formerly {p.formerly}</span>}
+              </h3>
+              <p class="tagline">{p.tagline}</p>
+              <ul class="tags">
+                {p.stack.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   {
     posts.length > 0 && (
-      <section class="block no-print">
-        <h2 class="eyebrow">Writing</h2>
-        <PostList posts={posts} />
-        <p class="more">
+      <section class="block writing">
+        <div class="block-head">
+          <h2>Latest writing</h2>
           <a href="/blog/">All posts →</a>
-        </p>
+        </div>
+        <PostList posts={posts} />
       </section>
     )
   }
-
-  <section class="block">
-    <h2 class="eyebrow">Experience</h2>
-    {
-      experience.map((job) => (
-        <article class="job">
-          <header class="job-head">
-            <div>
-              <h3>{job.company}</h3>
-              <p class="muted">
-                {job.role}
-                {job.companyNote && <span class="note"> · {job.companyNote}</span>}
-              </p>
-            </div>
-            <span class="dates">{formatRange(job.start, job.end)}</span>
-          </header>
-          {job.summary && <p class="job-summary">{job.summary}</p>}
-          {job.projects.length > 0 && (
-            <ul class="projects">
-              {job.projects.map((p) => (
-                <li>
-                  <div class="project-head">
-                    <h4>
-                      {p.url ? (
-                        <a href={p.url} target="_blank" rel="noopener">
-                          {p.name}
-                        </a>
-                      ) : (
-                        p.name
-                      )}
-                      {p.formerly && <span class="formerly">formerly {p.formerly}</span>}
-                    </h4>
-                    <span class="dates">{formatRange(p.start, p.end)}</span>
-                  </div>
-                  <p>{p.description}</p>
-                  <ul class="tags">
-                    {p.stack.map((s) => (
-                      <li>{s}</li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
-        </article>
-      ))
-    }
-  </section>
-
-  <section class="block">
-    <h2 class="eyebrow">Skills</h2>
-    <dl class="skills">
-      {
-        skills.map((s) => (
-          <>
-            <dt>{s.group}</dt>
-            <dd>{s.items.join(', ')}</dd>
-          </>
-        ))
-      }
-    </dl>
-  </section>
-
-  <section class="block">
-    <h2 class="eyebrow">Education</h2>
-    {
-      education.map((e) => (
-        <div class="job-head">
-          <div>
-            <h3>{e.school}</h3>
-            <p class="muted">{e.degree}</p>
-          </div>
-          <span class="dates">
-            {e.start} – {e.end}
-          </span>
-        </div>
-      ))
-    }
-  </section>
 </Base>
 
+<script>
+  // Rotating "typed" headline word.
+  const el = document.querySelector<HTMLElement>('.typed');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words: string[] = JSON.parse(el.dataset.words!);
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      let i = 0;
+      for (;;) {
+        await sleep(2200);
+        const current = words[i];
+        for (let n = current.length; n >= 0; n--) {
+          el.textContent = current.slice(0, n);
+          await sleep(30);
+        }
+        i = (i + 1) % words.length;
+        const next = words[i];
+        await sleep(200);
+        for (let n = 1; n <= next.length; n++) {
+          el.textContent = next.slice(0, n);
+          await sleep(55 + Math.random() * 50);
+        }
+      }
+    })();
+  }
+</script>
+
 <style>
-  .intro h1 {
-    font-size: clamp(2.25rem, 7vw, 3rem);
-    margin: 1rem 0 0.25rem;
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding: 3rem 0 1rem;
   }
 
-  .role {
-    margin: 0 0 1.75rem;
+  .hello {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
   }
 
-  .intro p {
-    max-width: 38rem;
+  .status {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #28c840;
+    box-shadow: 0 0 0 0 rgb(40 200 64 / 0.6);
+    animation: pulse 2s infinite;
   }
 
-  .contact {
+  @keyframes pulse {
+    70% { box-shadow: 0 0 0 6px rgb(40 200 64 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(40 200 64 / 0); }
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 4.6vw, 3.25rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0;
+    min-height: 2.24em;
+  }
+
+  .typed {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.08em;
+    height: 0.9em;
+    margin-left: 0.06em;
+    vertical-align: -0.08em;
+    background: var(--accent);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .lead {
+    margin: 1.5rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--muted);
+    max-width: 32rem;
+  }
+
+  .dim {
+    opacity: 0.6;
+  }
+
+  .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin-top: 1.5rem;
-    font-size: 0.9375rem;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .social {
+    display: flex;
+    gap: 1.25rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+  }
+
+  .social a {
+    color: var(--muted);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 3.5rem 0 0;
+    padding: 1.5rem 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .facts span {
+    font-size: 0.875rem;
+    color: var(--muted);
   }
 
   .block {
     margin-top: 4.5rem;
   }
 
-  .more {
-    margin: 1rem 0 0;
-    font-size: 0.9375rem;
-  }
-
-  .job + .job {
-    margin-top: 3rem;
-  }
-
-  .job-head,
-  .project-head {
+  .block-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 0.25rem 1rem;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
   }
 
-  .job-head h3 {
-    font-size: 1.375rem;
+  .block-head h2 {
+    font-size: 1.75rem;
     margin: 0;
   }
 
-  .job-head p {
-    margin: 0.125rem 0 0;
+  .block-head a {
     font-size: 0.9375rem;
-  }
-
-  .note {
-    color: var(--faint);
-  }
-
-  .dates {
-    flex-shrink: 0;
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--faint);
+    color: var(--muted);
+    text-decoration: none;
     white-space: nowrap;
   }
 
-  .job-summary {
-    margin: 0.75rem 0 0;
-    color: var(--muted);
+  .block-head a:hover {
+    color: var(--accent);
   }
 
-  .projects {
-    list-style: none;
-    margin: 1.25rem 0 0;
-    padding: 0 0 0 1rem;
-    border-left: 1px solid var(--line);
-  }
-
-  .projects > li + li {
-    margin-top: 1.5rem;
-  }
-
-  .projects h4 {
+  .work {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
     margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
+    padding: 0;
+    list-style: none;
   }
 
-  .projects p {
+  .card {
+    --tint: hsl(var(--hue) 45% 90%);
+    --tint-2: hsl(calc(var(--hue) + 30) 55% 80%);
+    --ink: hsl(var(--hue) 45% 28%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg);
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+
+  .card:hover {
+    border-color: var(--faint);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -18px hsl(var(--hue) 40% 30% / 0.5);
+  }
+
+  :global(:root:not([data-theme='light'])) .card {
+    --tint: hsl(var(--hue) 25% 17%);
+    --tint-2: hsl(calc(var(--hue) + 30) 35% 26%);
+    --ink: hsl(var(--hue) 55% 72%);
+  }
+
+  .art {
+    position: relative;
+    height: 9rem;
+    background:
+      radial-gradient(circle at 85% 20%, var(--tint-2), transparent 55%),
+      radial-gradient(circle at 10% 110%, var(--tint-2), transparent 45%),
+      var(--tint);
+    overflow: hidden;
+  }
+
+  .art span {
+    position: absolute;
+    left: 1.25rem;
+    bottom: -1.6rem;
+    font-family: var(--font-serif);
+    font-size: 7rem;
+    line-height: 1;
+    font-style: italic;
+    color: var(--ink);
+    opacity: 0.85;
+    transition: transform 0.3s;
+  }
+
+  .card:hover .art span {
+    transform: translateY(-4px);
+  }
+
+  .card-body {
+    padding: 1.25rem 1.25rem 1.375rem;
+  }
+
+  .card-meta {
+    font-family: var(--font-mono);
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+
+  .card h3 {
     margin: 0.25rem 0 0;
-    font-size: 0.9375rem;
-    color: var(--muted);
+    font-size: 1.375rem;
+  }
+
+  .card-link {
+    text-decoration: none;
+  }
+
+  /* Make the whole card clickable */
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 
   .formerly {
     margin-left: 0.5rem;
+    font-family: var(--font-sans);
     font-size: 0.8125rem;
-    font-weight: 400;
     color: var(--faint);
   }
 
-  .skills {
-    display: grid;
-    grid-template-columns: 7rem 1fr;
-    gap: 0.625rem 1rem;
-    margin: 0;
-  }
-
-  .skills dt {
-    color: var(--faint);
+  .tagline {
+    margin: 0.5rem 0 0;
     font-size: 0.9375rem;
+    color: var(--muted);
   }
 
-  .skills dd {
-    margin: 0;
+  .card .tags {
+    margin-top: 0.875rem;
   }
 
-  @media (max-width: 34rem) {
-    .job-head,
-    .project-head {
-      flex-direction: column;
-    }
-
-    .skills {
+  @media (max-width: 52rem) {
+    .hero {
       grid-template-columns: 1fr;
-      gap: 0.125rem;
-    }
-
-    .skills dd {
-      margin-bottom: 0.75rem;
+      gap: 2.5rem;
+      padding-top: 1.5rem;
     }
   }
 
-  @media print {
-    .block {
-      margin-top: 1.75rem;
+  @media (max-width: 40rem) {
+
+    .facts {
+      grid-template-columns: 1fr;
+      gap: 1rem;
     }
 
-    .job + .job {
-      margin-top: 1.25rem;
+    .facts li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
     }
 
-    .projects > li {
-      break-inside: avoid;
+    .facts strong {
+      font-size: 1.5rem;
+      min-width: 4.75rem;
     }
 
-    .projects > li + li {
-      margin-top: 0.75rem;
+    .work {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status,
+    .cursor {
+      animation: none;
+    }
+
+    .card,
+    .card:hover,
+    .art span {
+      transition: none;
+      transform: none;
     }
   }
 </style>

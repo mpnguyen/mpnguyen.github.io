@@ -1,24 +1,37 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import PostList from '../../components/PostList.astro';
 import { getPublishedPosts } from '../../lib/posts';
 
+const lead = 'Notes on frontend engineering and things I am learning.';
 const posts = await getPublishedPosts();
 ---
 
-<Base title="Blog" description="Notes on frontend engineering, Web3 and things I am learning.">
-  <h1>Blog</h1>
-  <p class="muted lead">Notes on frontend engineering, Web3 and things I am learning.</p>
-  {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">No posts yet. Soon.</p>}
+<Base title="Blog" description={lead}>
+  <PageHeader path="~/blog" title="Blog" lead={lead}>
+    <a slot="actions" class="btn no-print" href="/rss.xml">rss</a>
+  </PageHeader>
+  <div class="list">
+    {
+      posts.length > 0 ? (
+        <PostList posts={posts} />
+      ) : (
+        <p class="empty mono">
+          <span class="prompt">❯</span> ls posts/ <br />
+          <span class="muted">0 files. first post coming soon.</span>
+        </p>
+      )
+    }
+  </div>
 </Base>
 
 <style>
-  h1 {
-    font-size: 2.25rem;
-    margin: 1rem 0 0.5rem;
+  .empty {
+    font-size: 0.875rem;
   }
 
-  .lead {
-    margin: 0 0 2.5rem;
+  .prompt {
+    color: var(--accent);
   }
 </style>

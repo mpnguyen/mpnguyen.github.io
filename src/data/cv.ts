@@ -9,15 +9,15 @@ export const profile = {
   github: 'https://github.com/mpnguyen',
   linkedin: 'https://www.linkedin.com/in/mphu-nguyen/',
   summary: [
-    'Frontend engineer in Ho Chi Minh City, building for the web since 2016. For the past six years I have worked at LINE (now LY Corporation) on blockchain and Web3 products, from a block explorer and NFT wallets to the Web3 gateway inside LINE Messenger.',
-    'I care about interfaces that feel simple even when the system behind them is not: wallets, payments, and products used by millions of people across Asia.',
+    'Frontend engineer in Ho Chi Minh City, building for the web since 2016. For the past six years I have been at LINE (now LY Corporation), building web apps, a browser extension and in-app experiences used across Asia.',
+    'I like turning complex flows (sign-in, payments, wallets, editors) into interfaces that feel simple, and I stay around to maintain what I ship.',
   ],
 };
 
 export const skills: { group: string; items: string[] }[] = [
   { group: 'Languages', items: ['TypeScript', 'JavaScript', 'HTML & CSS'] },
   { group: 'Frontend', items: ['React', 'Redux Toolkit', 'Redux Saga', 'Next.js', 'Vue', 'React Native'] },
-  { group: 'Web3', items: ['Wallets', 'Browser extensions', 'NFT platforms', 'Payment gateways (Stripe, Payletter)'] },
+  { group: 'Product', items: ['Browser extensions', 'In-app web views (LINE)', 'Payment gateways (Stripe, Payletter)', 'Web3 integrations'] },
   { group: 'Also', items: ['WebGL & Canvas', 'Node.js', 'MongoDB', 'Agile, pair programming'] },
 ];
 
@@ -49,7 +49,7 @@ export const experience: Job[] = [
     start: '2020-06',
     end: null,
     summary:
-      'Frontend work across LINE’s blockchain businesses: LINE Blockchain (now Finschia), LINE NEXT and the Kaia ecosystem.',
+      'Frontend engineer across several LINE product teams, including LINE NEXT, ads and the LINE Blockchain (now Finschia) platform.',
     projects: [
       {
         name: 'Unifi',
@@ -57,7 +57,7 @@ export const experience: Job[] = [
         start: '2024-11',
         end: null,
         description:
-          'The Web3 gateway inside LINE Messenger. Launched as Dapp Portal in January 2025, giving LINE users access to Kaia-powered Mini Dapps (games, rewards, lifestyle apps) without installing a separate app. Rebranded as Unifi in 2026 with stablecoin (USDT) deposits and payments.',
+          'An app hub inside LINE Messenger. Launched as Dapp Portal in January 2025 so LINE users can open Mini Dapps (games, rewards, lifestyle apps) without installing anything; rebranded as Unifi in 2026 with stablecoin deposits and payments.',
         stack: ['React', 'TypeScript', 'Redux Toolkit'],
         url: 'https://x.com/unifi_x',
       },
@@ -67,7 +67,7 @@ export const experience: Job[] = [
         start: '2024-11',
         end: null,
         description:
-          'The official browser extension wallet for the Kaia network, the chain formed by merging Klaytn and Finschia. Built alongside Dapp Portal and still maintained.',
+          'The official Chrome extension wallet for the Kaia network. Built alongside Dapp Portal and still maintained.',
         stack: ['React', 'TypeScript', 'Browser extension'],
         url: 'https://chromewebstore.google.com/detail/kaia-wallet/jblndlipeogpafnldhgmapagcccfchpi',
       },
@@ -117,7 +117,7 @@ export const experience: Job[] = [
         start: '2020-06',
         end: '2021-03',
         description:
-          'The official explorer for LINE Blockchain: search transactions, addresses and other on-chain activity. Built v1 in Vue and rewrote v2 in React and TypeScript.',
+          'Search UI for transactions, addresses and other activity on LINE Blockchain. Built v1 in Vue, then rewrote v2 in React and TypeScript.',
         stack: ['Vue', 'React', 'TypeScript'],
       },
     ],
@@ -224,3 +224,61 @@ export function formatMonth(value: string | null): string {
 export function formatRange(start: string, end: string | null): string {
   return `${formatMonth(start)} – ${formatMonth(end)}`;
 }
+
+// Projects highlighted on the home page.
+export type Featured = {
+  name: string;
+  formerly?: string;
+  org: string;
+  period: string;
+  tagline: string;
+  stack: string[];
+  url?: string;
+  hue: number; // accent hue for the card artwork
+  glyph: string;
+};
+
+export const featured: Featured[] = [
+  {
+    name: 'Unifi',
+    formerly: 'Dapp Portal',
+    org: 'LINE NEXT · Kaia',
+    period: '2024 – now',
+    tagline: 'An app hub inside LINE Messenger: open games and mini apps in one tap, no extra install.',
+    stack: ['React', 'TypeScript', 'Redux Toolkit'],
+    url: 'https://x.com/unifi_x',
+    hue: 158,
+    glyph: 'U',
+  },
+  {
+    name: 'Kaia Wallet',
+    formerly: 'Kaikas',
+    org: 'Kaia',
+    period: '2024 – now',
+    tagline: 'The official Chrome extension wallet for Kaia. Built alongside Dapp Portal and still maintained.',
+    stack: ['React', 'TypeScript', 'Browser extension'],
+    url: 'https://chromewebstore.google.com/detail/kaia-wallet/jblndlipeogpafnldhgmapagcccfchpi',
+    hue: 265,
+    glyph: 'K',
+  },
+  {
+    name: 'DOSI',
+    org: 'LINE NEXT',
+    period: '2021 – now',
+    tagline: 'Web app for a digital commerce platform in 180 countries: memberships, game items and tickets, with Stripe and local payments.',
+    stack: ['React', 'TypeScript', 'Redux Saga', 'Stripe'],
+    url: 'https://apps.apple.com/app/dosi-vault/id6473919354',
+    hue: 32,
+    glyph: 'D',
+  },
+  {
+    name: 'LINE Creative Lab',
+    org: 'LINE',
+    period: '2020 – 2021',
+    tagline: 'An in-browser editor for advertisers to make image and video ad creatives, rendered with WebGL and Canvas.',
+    stack: ['Vue', 'WebGL', 'Canvas'],
+    url: 'https://creativelab-tips.line.me/en/',
+    hue: 205,
+    glyph: 'C',
+  },
+];

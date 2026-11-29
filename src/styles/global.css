@@ -1,12 +1,13 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/jetbrains-mono';
 
 :root {
   --bg: #fbfaf7;
   --surface: #f3f1ec;
   --text: #1d1c1a;
   --muted: #6b6862;
-  --faint: #9a968e;
+  --faint: #75716a;
   --line: #e4e0d8;
   --accent: #1f6f5c;
   --accent-soft: #e3efe9;
@@ -14,33 +15,20 @@
 
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --measure: 42rem;
+  --page: 60rem;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #141413;
-    --surface: #1c1c1a;
-    --text: #ebe9e4;
-    --muted: #a19d95;
-    --faint: #75726b;
-    --line: #2c2b28;
-    --accent: #6cc4a8;
-    --accent-soft: #1d2d27;
-    --code-bg: #1c1c1a;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
+/* Dark is the default; light only when the visitor picks it. */
+:root:not([data-theme='light']) {
   --bg: #141413;
   --surface: #1c1c1a;
   --text: #ebe9e4;
   --muted: #a19d95;
-  --faint: #75726b;
+  --faint: #8f8b84;
   --line: #2c2b28;
   --accent: #6cc4a8;
   --accent-soft: #1d2d27;
@@ -55,6 +43,7 @@
 }
 
 html {
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -67,10 +56,12 @@ body {
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.65;
+  /* html must be non-visible too, or body's value moves to the viewport instead of clipping */
+  overflow-x: clip;
 }
 
 .wrap {
-  max-width: var(--measure);
+  max-width: var(--page);
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -104,13 +95,71 @@ h3 {
 }
 
 .eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: lowercase;
   color: var(--faint);
   margin: 0 0 1.25rem;
+}
+
+.eyebrow::before {
+  content: '// ';
+  color: var(--accent);
+}
+
+/* Dotted grid + glow behind a page header, bleeding to the viewport edges */
+.grid-bg {
+  position: relative;
+}
+
+.grid-bg::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -6rem -50vw -2rem;
+  background:
+    radial-gradient(40rem 22rem at 70% 40%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(circle, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.2px) 0 0 / 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 40%, transparent 100%);
+  pointer-events: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--faint) 50%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--faint);
+  color: var(--text);
+}
+
+.btn.primary {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.btn.primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
 }
 
 .muted {
@@ -187,20 +236,18 @@ h3 {
   background-color: var(--code-bg) !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .astro-code,
-  :root:not([data-theme='light']) .astro-code span {
-    color: var(--shiki-dark) !important;
-  }
-}
-
-:root[data-theme='dark'] .astro-code,
-:root[data-theme='dark'] .astro-code span {
+:root:not([data-theme='light']) .astro-code,
+:root:not([data-theme='light']) .astro-code span {
   color: var(--shiki-dark) !important;
 }
 
 @media print {
-  :root {
+  /* Same specificity as the dark default, and later, so print is always light */
+  :root,
+  :root:not([data-theme='light']) {
+    --line: #ddd;
+    --accent: #1f6f5c;
+    color-scheme: light;
     --bg: #fff;
     --text: #000;
     --muted: #333;
