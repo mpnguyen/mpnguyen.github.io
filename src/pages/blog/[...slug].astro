@@ -17,7 +17,7 @@ const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const minutes = Math.max(1, Math.round(words / 220));
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} article={{ published: date, modified: updated, tags }}>
   <PageHeader title={title} lead={description}>
     <p class="meta mono">
       <time datetime={date.toISOString()}>{formatDate(date)}</time>

@@ -7,12 +7,37 @@ import { profile } from '../data/cv';
 interface Props {
   title?: string;
   description?: string;
+  /** Social preview image, relative to the site root. 1200×630. */
+  image?: string;
+  imageAlt?: string;
+  /** Set for blog posts so link previews treat the page as an article. */
+  article?: { published: Date; modified?: Date; tags?: string[] };
 }
 
-const { title, description = `${profile.name}, ${profile.role} in ${profile.location}.` } = Astro.props;
+const {
+  title,
+  description = `${profile.name}, ${profile.role} in ${profile.location}.`,
+  image = '/og.png',
+  imageAlt = `${profile.name}: I build frontends for LINE by day, and little things for my desk by night.`,
+  article,
+} = Astro.props;
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const siteUrl = new URL('/', Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
+
+const posting = article && {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  url: canonical.href,
+  image: imageUrl,
+  datePublished: article.published.toISOString(),
+  dateModified: (article.modified ?? article.published).toISOString(),
+  keywords: article.tags,
+  author: { '@type': 'Person', name: profile.name, url: siteUrl },
+};
 
 // schema.org Person, so search engines and agents can identify the site owner.
 const person = {
@@ -43,10 +68,33 @@ const person = {
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="text/markdown" title="CV (Markdown)" href="/cv.md" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    {posting && <script type="application/ld+json" set:html={JSON.stringify(posting)} />}
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {
+      article && (
+        <>
+          <meta property="article:published_time" content={article.published.toISOString()} />
+          {article.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+          <meta property="article:author" content={siteUrl} />
+          {article.tags?.map((t) => <meta property="article:tag" content={t} />)}
+        </>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="theme-color" content="#111315" />
     <script is:inline>
       try {
