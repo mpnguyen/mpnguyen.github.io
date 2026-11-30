@@ -12,6 +12,22 @@ interface Props {
 const { title, description = `${profile.name}, ${profile.role} in ${profile.location}.` } = Astro.props;
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const siteUrl = new URL('/', Astro.site).href;
+
+// schema.org Person, so search engines and agents can identify the site owner.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  url: siteUrl,
+  email: `mailto:${profile.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Ho Chi Minh City', addressCountry: 'VN' },
+  worksFor: { '@type': 'Organization', name: 'LY Corporation (LINE)' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Science, VNU-HCM' },
+  sameAs: [profile.github, profile.linkedin],
+  knowsAbout: ['TypeScript', 'React', 'Frontend engineering', 'Browser extensions', 'Web3'],
+};
 ---
 
 <!doctype html>
@@ -25,6 +41,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${profile.name} · Blog`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/markdown" title="CV (Markdown)" href="/cv.md" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
