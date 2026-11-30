@@ -9,6 +9,8 @@ interface Props {
   description?: string;
   /** Social preview image, relative to the site root. 1200×630. */
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   imageAlt?: string;
   /** Set for blog posts so link previews treat the page as an article. */
   article?: { published: Date; modified?: Date; tags?: string[] };
@@ -18,6 +20,8 @@ const {
   title,
   description = `${profile.name}, ${profile.role} in ${profile.location}.`,
   image = '/og.png',
+  imageWidth = image === '/og.png' ? 1200 : undefined,
+  imageHeight = image === '/og.png' ? 630 : undefined,
   imageAlt = `${profile.name}: I build frontends for LINE by day, and little things for my desk by night.`,
   article,
 } = Astro.props;
@@ -76,9 +80,9 @@ const person = {
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content={/\.jpe?g$/i.test(imageUrl) ? 'image/jpeg' : 'image/png'} />
+    {imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+    {imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
     <meta property="og:image:alt" content={imageAlt} />
     {
       article && (

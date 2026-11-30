@@ -11,7 +11,12 @@ and is never published. Copy this file to start a new post, then delete it.
 
 ## Frontmatter
 
-Every post needs `title`, `description` and `date`. `tags`, `updated` and `draft` are optional.
+Every post needs `title`, `description` and `date`. `tags`, `updated`, `draft` and `image` are optional.
+
+Each post gets a social preview image generated from its title, date and tags at `/og/<slug>.png`
+(see `src/lib/og-image.ts`). To use a photo instead, set `image` to a path relative to the post,
+for example `image: ../../assets/blog/my-post/cover.jpg`. Use at least 1200×630; smaller images
+are not enlarged.
 
 ## Code
 
