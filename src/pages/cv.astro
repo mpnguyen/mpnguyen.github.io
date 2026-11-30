@@ -5,8 +5,8 @@ import { profile, skills, experience, education, formatRange } from '../data/cv'
 ---
 
 <Base title="CV" description={`CV of ${profile.name}, ${profile.role} in ${profile.location}.`}>
-  <PageHeader path="~/cv" title={profile.name} lead={`${profile.role} · ${profile.location}`}>
-    <button slot="actions" type="button" class="btn no-print" onclick="window.print()">save as pdf</button>
+  <PageHeader title={profile.name} lead={`${profile.role} · ${profile.location}`}>
+    <button slot="actions" type="button" class="btn no-print" onclick="window.print()">Save as PDF</button>
     <div class="summary">
       {profile.summary.map((p) => <p>{p}</p>)}
     </div>

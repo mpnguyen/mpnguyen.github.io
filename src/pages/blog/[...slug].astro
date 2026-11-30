@@ -18,7 +18,7 @@ const minutes = Math.max(1, Math.round(words / 220));
 ---
 
 <Base title={title} description={description}>
-  <PageHeader path={`~/blog/${post.id}`} title={title} lead={description}>
+  <PageHeader title={title} lead={description}>
     <p class="meta mono">
       <time datetime={date.toISOString()}>{formatDate(date)}</time>
       {updated && <span> · updated {formatDate(updated)}</span>}

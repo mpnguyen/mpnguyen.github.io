@@ -9,8 +9,8 @@ const posts = await getPublishedPosts();
 ---
 
 <Base title="Blog" description={lead}>
-  <PageHeader path="~/blog" title="Blog" lead={lead}>
-    <a slot="actions" class="btn no-print" href="/rss.xml">rss</a>
+  <PageHeader note="notes from the bench" title="Blog" lead={lead}>
+    <a slot="actions" class="btn no-print" href="/rss.xml">RSS</a>
   </PageHeader>
   <div class="list">
     {

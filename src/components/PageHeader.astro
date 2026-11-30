@@ -1,17 +1,16 @@
 ---
-// Shared page header: terminal-style path, serif title, optional lead,
-// over the same dotted grid as the home hero.
+// Shared page header: a short handwritten note, the title, an optional lead.
 interface Props {
-  path: string; // e.g. "~/cv"
+  note?: string; // handwritten annotation above the title
   title: string;
   lead?: string;
 }
 
-const { path, title, lead } = Astro.props;
+const { note, title, lead } = Astro.props;
 ---
 
-<header class="page-header grid-bg">
-  <p class="path no-print"><span class="prompt">❯</span> cd {path}</p>
+<header class="page-header">
+  {note && <p class="note no-print">{note}</p>}
   <div class="row">
     <h1>{title}</h1>
     <slot name="actions" />
@@ -26,15 +25,13 @@ const { path, title, lead } = Astro.props;
     margin-bottom: 3rem;
   }
 
-  .path {
-    margin: 0 0 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--faint);
-  }
-
-  .prompt {
+  .note {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-hand);
+    font-size: 1.15rem;
     color: var(--accent);
+    transform: rotate(-1.5deg);
+    transform-origin: left;
   }
 
   .row {
@@ -62,10 +59,6 @@ const { path, title, lead } = Astro.props;
     .page-header {
       padding: 0;
       margin-bottom: 1rem;
-    }
-
-    .page-header::before {
-      display: none;
     }
   }
 </style>

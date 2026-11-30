@@ -225,7 +225,7 @@ export function formatRange(start: string, end: string | null): string {
   return `${formatMonth(start)} – ${formatMonth(end)}`;
 }
 
-// Projects highlighted on the home page.
+// LINE products highlighted in the home page "Day job" section (text only: NDA).
 export type Featured = {
   name: string;
   formerly?: string;
@@ -234,8 +234,6 @@ export type Featured = {
   tagline: string;
   stack: string[];
   url?: string;
-  hue: number; // accent hue for the card artwork
-  glyph: string;
 };
 
 export const featured: Featured[] = [
@@ -247,8 +245,6 @@ export const featured: Featured[] = [
     tagline: 'An app hub inside LINE Messenger: open games and mini apps in one tap, no extra install.',
     stack: ['React', 'TypeScript', 'Redux Toolkit'],
     url: 'https://x.com/unifi_x',
-    hue: 158,
-    glyph: 'U',
   },
   {
     name: 'Kaia Wallet',
@@ -258,8 +254,6 @@ export const featured: Featured[] = [
     tagline: 'The official Chrome extension wallet for Kaia. Built alongside Dapp Portal and still maintained.',
     stack: ['React', 'TypeScript', 'Browser extension'],
     url: 'https://chromewebstore.google.com/detail/kaia-wallet/jblndlipeogpafnldhgmapagcccfchpi',
-    hue: 265,
-    glyph: 'K',
   },
   {
     name: 'DOSI',
@@ -268,8 +262,6 @@ export const featured: Featured[] = [
     tagline: 'Web app for a digital commerce platform in 180 countries: memberships, game items and tickets, with Stripe and local payments.',
     stack: ['React', 'TypeScript', 'Redux Saga', 'Stripe'],
     url: 'https://apps.apple.com/app/dosi-vault/id6473919354',
-    hue: 32,
-    glyph: 'D',
   },
   {
     name: 'LINE Creative Lab',
@@ -278,7 +270,5 @@ export const featured: Featured[] = [
     tagline: 'An in-browser editor for advertisers to make image and video ad creatives, rendered with WebGL and Canvas.',
     stack: ['Vue', 'WebGL', 'Canvas'],
     url: 'https://creativelab-tips.line.me/en/',
-    hue: 205,
-    glyph: 'C',
   },
 ];

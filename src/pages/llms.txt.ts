@@ -1,6 +1,7 @@
 import type { APIContext } from 'astro';
 import { getPublishedPosts } from '../lib/posts';
 import { profile, featured } from '../data/cv';
+import { projects } from '../data/projects';
 
 // llms.txt (https://llmstxt.org/): a Markdown index of this site for LLMs and agents.
 export async function GET(context: APIContext) {
@@ -20,11 +21,18 @@ export async function GET(context: APIContext) {
     `- [CV (Markdown)](${url('/cv.md')}): full work history, projects, skills and education as plain text`,
     `- [CV (web page)](${url('/cv/')})`,
     '',
-    '## Featured projects',
+    '## Work at LINE (NDA, no screenshots)',
     '',
     ...featured.map((p) => {
       const name = p.url ? `[${p.name}](${p.url})` : p.name;
       return `- ${name} (${p.org}, ${p.period}): ${p.tagline}`;
+    }),
+    '',
+    '## Side projects',
+    '',
+    ...projects.map((p) => {
+      const name = p.link ? `[${p.name}](${p.link.href})` : p.name;
+      return `- ${name}: ${p.summary} Stack: ${p.stack.join(', ')}.`;
     }),
     '',
     '## Blog',

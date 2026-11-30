@@ -3,11 +3,11 @@ import { profile } from '../data/cv';
 
 const path = Astro.url.pathname;
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/cv/', label: 'CV' },
+  { href: '/#bench', label: 'Workbench' },
   { href: '/blog/', label: 'Blog' },
+  { href: '/cv/', label: 'CV' },
 ];
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isActive = (href: string) => !href.startsWith('/#') && path.startsWith(href);
 ---
 
 <header class="site-header wrap no-print">
@@ -35,7 +35,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     // Dark unless the visitor switched to light.
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
     root.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#fbfaf7' : '#141413');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#ebeae5' : '#111315');
     try {
       localStorage.setItem('theme', next);
     } catch {}
@@ -53,10 +53,18 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   }
 
   .brand {
-    font-family: var(--font-serif);
-    font-size: 1.125rem;
-    font-weight: 500;
+    font-family: var(--font-hand);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
     text-decoration: none;
+  }
+
+  @media (max-width: 26rem) {
+    nav {
+      gap: 0.9rem;
+    }
   }
 
   nav {

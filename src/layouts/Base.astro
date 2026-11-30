@@ -47,13 +47,13 @@ const person = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#141413" />
+    <meta name="theme-color" content="#111315" />
     <script is:inline>
       try {
         const t = localStorage.getItem('theme');
         if (t === 'light') {
           document.documentElement.dataset.theme = 'light';
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#fbfaf7');
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#ebeae5');
         }
       } catch {}
     </script>
