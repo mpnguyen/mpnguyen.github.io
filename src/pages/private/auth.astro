@@ -1,0 +1,157 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+---
+
+<Base title="Sign in" description="Sign in to the private blog." noindex>
+  <PageHeader note="almost there" title="Sign in" />
+
+  <section class="panel" data-view="loading">
+    <p class="mono muted">Signing in…</p>
+  </section>
+
+  <section class="panel" data-view="code" hidden>
+    <p class="eyebrow">Your code</p>
+    <div class="code-row">
+      <output class="code mono" data-code aria-live="polite"></output>
+      <button type="button" class="btn" data-copy>Copy</button>
+    </div>
+    <p class="muted">
+      Type this code on the device where you asked for the email. It works once, for
+      <span class="mono" data-left>10:00</span>.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="/private/">Continue on this device</a>
+      <button type="button" class="link mono" data-signout>Just the code: sign this device out</button>
+    </div>
+  </section>
+
+  <section class="panel" data-view="signed-out" hidden>
+    <p>This device is signed out. Type the code on the other device.</p>
+  </section>
+
+  <section class="panel" data-view="failed" hidden>
+    <p class="error" data-error role="alert"></p>
+    <p><a class="btn" href="/private/">Back to sign in</a></p>
+  </section>
+</Base>
+
+<script>
+  import { errorText, getSession, showView, supabase } from '../../lib/private';
+
+  const CODE_LIFETIME = 10 * 60; // seconds; matches the project's email OTP expiry
+
+  const fail = (message: string) => {
+    document.querySelector<HTMLElement>('[data-error]')!.textContent = message;
+    showView('failed');
+  };
+
+  const countdown = () => {
+    const left = document.querySelector<HTMLElement>('[data-left]')!;
+    const end = Date.now() + CODE_LIFETIME * 1000;
+    const tick = () => {
+      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      left.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      if (s === 0) {
+        clearInterval(timer);
+        left.textContent = '0:00 (expired: send a new email)';
+      }
+    };
+    const timer = setInterval(tick, 1000);
+    tick();
+  };
+
+  const start = async () => {
+    // The link's result arrives in the hash: tokens (handled by supabase-js) or an error.
+    const params = new URLSearchParams(location.hash.slice(1));
+    const linkError = params.get('error_description');
+    if (linkError) return fail(/expired|invalid/i.test(linkError) ? 'This link has expired or was already used. Ask for a new one.' : linkError);
+
+    const session = await getSession();
+    history.replaceState(null, '', location.pathname);
+    if (!session) return fail('This link has expired or was already used. Ask for a new one.');
+
+    const { data, error } = await supabase.functions.invoke<{ code: string }>('device-code', { method: 'POST' });
+    if (error || !data?.code) {
+      let message = error ? errorText(error) : 'Could not create a code.';
+      // FunctionsHttpError keeps the function's own JSON message in its response.
+      const response = (error as { context?: Response } | null)?.context;
+      if (response instanceof Response) message = (await response.json().catch(() => null))?.error ?? message;
+      return fail(message);
+    }
+
+    document.querySelector<HTMLElement>('[data-code]')!.textContent = data.code;
+    showView('code');
+    countdown();
+
+    const copy = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(data.code);
+        copy.textContent = 'Copied';
+        setTimeout(() => (copy.textContent = 'Copy'), 1500);
+      } catch {
+        copy.textContent = 'Select it';
+      }
+    });
+  };
+
+  document.querySelector('[data-signout]')!.addEventListener('click', async () => {
+    await supabase.auth.signOut({ scope: 'local' });
+    showView('signed-out');
+  });
+
+  start().catch((e) => fail(errorText(e)));
+</script>
+
+<style>
+  /* .btn and the flex rows set display, which would override the hidden attribute. */
+  [hidden] {
+    display: none !important;
+  }
+
+  .panel {
+    max-width: var(--measure);
+  }
+
+  .code-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .code {
+    font-size: clamp(2.5rem, 12vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    user-select: all;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .link:hover {
+    color: var(--accent);
+  }
+
+  .error {
+    color: #e5484d;
+  }
+</style>

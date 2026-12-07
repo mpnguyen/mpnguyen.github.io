@@ -1,0 +1,289 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+
+const lead = 'Posts for my eyes only.';
+---
+
+<Base title="Private" description={lead} noindex>
+  <PageHeader note="behind the curtain" title="Private" lead={lead}>
+    <button slot="actions" type="button" class="btn no-print" data-signout hidden>Sign out</button>
+  </PageHeader>
+
+  <section class="panel" data-view="loading">
+    <p class="mono muted">Loading…</p>
+  </section>
+
+  <section class="panel" data-view="email" hidden>
+    <form class="auth-form" data-email-form>
+      <label for="email" class="eyebrow">Email</label>
+      <div class="row">
+        <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        <button type="submit" class="btn primary">Send sign-in link</button>
+      </div>
+      <p class="hint muted">
+        Open the link on any device, your phone for example. It shows a 6-digit code to type here.
+      </p>
+      <p class="error" data-error role="alert"></p>
+    </form>
+  </section>
+
+  <section class="panel" data-view="code" hidden>
+    <form class="auth-form" data-code-form>
+      <label for="code" class="eyebrow">Code from the link</label>
+      <p class="hint muted">Sent to <strong data-sent-to></strong>. Open the email, tap the link, then type the code it shows.</p>
+      <div class="row">
+        <input
+          id="code"
+          name="code"
+          class="code-input mono"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          required
+          placeholder="000000"
+        />
+        <button type="submit" class="btn primary">Sign in</button>
+      </div>
+      <p class="error" data-error role="alert"></p>
+      <p class="hint mono"><button type="button" class="link" data-back>← use another email</button></p>
+    </form>
+  </section>
+
+  <section data-view="posts" hidden>
+    <p class="mono muted" data-empty hidden>No private posts yet. Publish one from the drypoint studio.</p>
+    <ul class="posts" data-posts></ul>
+  </section>
+</Base>
+
+<script>
+  import {
+    errorText,
+    formatDate,
+    getSession,
+    hasAuthHash,
+    lastEmail,
+    rememberEmail,
+    showView,
+    supabase,
+    type PostSummary,
+  } from '../../lib/private';
+
+  // A sign-in link sent back to the site URL lands here: the auth page handles it.
+  if (hasAuthHash()) location.replace(`/private/auth/${location.hash}`);
+
+  const signout = document.querySelector<HTMLButtonElement>('[data-signout]')!;
+  const emailForm = document.querySelector<HTMLFormElement>('[data-email-form]')!;
+  const codeForm = document.querySelector<HTMLFormElement>('[data-code-form]')!;
+  const emailInput = emailForm.querySelector<HTMLInputElement>('input')!;
+  const codeInput = codeForm.querySelector<HTMLInputElement>('input')!;
+  let email = lastEmail();
+
+  const setError = (form: HTMLFormElement, message = '') => {
+    form.querySelector<HTMLElement>('[data-error]')!.textContent = message;
+  };
+  const busy = (form: HTMLFormElement, on: boolean) => {
+    for (const el of form.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')) el.disabled = on;
+  };
+
+  const renderPosts = (posts: PostSummary[]) => {
+    const list = document.querySelector<HTMLUListElement>('[data-posts]')!;
+    list.replaceChildren(
+      ...posts.map((p) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `/private/post/?slug=${encodeURIComponent(p.slug)}`;
+        const title = document.createElement('span');
+        title.className = 'title';
+        title.textContent = p.title;
+        const time = document.createElement('time');
+        time.dateTime = p.date;
+        time.textContent = formatDate(p.date);
+        a.append(title, time);
+        li.append(a);
+        return li;
+      }),
+    );
+    document.querySelector<HTMLElement>('[data-empty]')!.hidden = posts.length > 0;
+  };
+
+  const showPosts = async () => {
+    signout.hidden = false;
+    const { data, error } = await supabase
+      .from('private_posts')
+      .select('slug, title, description, date, tags')
+      .order('date', { ascending: false });
+    if (error) {
+      // RLS gives an unlisted account no rows, not an error: an error here means a broken session.
+      showView('email');
+      setError(emailForm, errorText(error));
+      return;
+    }
+    renderPosts(data as PostSummary[]);
+    showView('posts');
+  };
+
+  const start = async () => {
+    const session = await getSession();
+    if (session) return showPosts();
+    emailInput.value = email;
+    showView('email');
+  };
+
+  emailForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setError(emailForm);
+    email = emailInput.value.trim();
+    busy(emailForm, true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}/private/auth/` },
+    });
+    busy(emailForm, false);
+    if (error) return setError(emailForm, errorText(error));
+    rememberEmail(email);
+    document.querySelector<HTMLElement>('[data-sent-to]')!.textContent = email;
+    codeInput.value = '';
+    showView('code');
+    codeInput.focus();
+  });
+
+  codeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setError(codeForm);
+    busy(codeForm, true);
+    const { error } = await supabase.auth.verifyOtp({ email, token: codeInput.value.trim(), type: 'email' });
+    busy(codeForm, false);
+    if (error) return setError(codeForm, errorText(error));
+    await showPosts();
+  });
+
+  codeInput.addEventListener('input', () => {
+    codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+    if (codeInput.value.length === 6) codeForm.requestSubmit();
+  });
+
+  codeForm.querySelector('[data-back]')!.addEventListener('click', () => {
+    setError(emailForm);
+    showView('email');
+    emailInput.focus();
+  });
+
+  signout.addEventListener('click', async () => {
+    await supabase.auth.signOut({ scope: 'local' });
+    signout.hidden = true;
+    emailInput.value = email;
+    showView('email');
+  });
+
+  if (!hasAuthHash()) start();
+</script>
+
+<style>
+  /* .btn and the flex rows set display, which would override the hidden attribute. */
+  [hidden] {
+    display: none !important;
+  }
+
+  .panel {
+    max-width: var(--measure);
+  }
+
+  .auth-form {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .auth-form .eyebrow {
+    margin: 0;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  input {
+    flex: 1 1 16rem;
+    min-width: 0;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .code-input {
+    flex: 0 1 12rem;
+    font-size: 1.25rem;
+    letter-spacing: 0.3em;
+    text-align: center;
+  }
+
+  .hint,
+  .error {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .error {
+    color: #e5484d;
+  }
+
+  .error:empty {
+    display: none;
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .link:hover {
+    color: var(--accent);
+  }
+
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .posts :global(a) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .posts :global(a:hover .title) {
+    color: var(--accent);
+  }
+
+  .posts :global(li:first-child a) {
+    border-top: 1px solid var(--line);
+  }
+
+  .posts :global(time) {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
+  }
+</style>
