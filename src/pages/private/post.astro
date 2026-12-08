@@ -1,0 +1,231 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Private post" description="A private post." noindex>
+  <header class="page-header">
+    <p class="note no-print">private</p>
+    <h1 data-title>Loading…</h1>
+    <p class="lead" data-lead hidden></p>
+    <p class="meta mono" data-meta></p>
+  </header>
+
+  <div class="layout">
+    <article class="prose" data-body></article>
+    <aside class="side no-print">
+      <section data-tags-section hidden>
+        <h2 class="eyebrow">Tags</h2>
+        <ul class="tags" data-tags></ul>
+      </section>
+      <p class="back mono"><a href="/private/">← private posts</a></p>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  import { BUCKET, errorText, formatDate, getSession, supabase, type Post } from '../../lib/private';
+
+  const SIGNED_URL_SECONDS = 60 * 60 * 6;
+
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+
+  const showError = (message: string) => {
+    $('[data-title]').textContent = 'Not available';
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = message;
+    $('[data-body]').replaceChildren(p);
+  };
+
+  /**
+   * The body points at its assets as "assets/<file>". They are private: swap each for a signed URL
+   * under <slug>/assets/ in the bucket, in one request.
+   */
+  const signAssets = async (root: HTMLElement, slug: string) => {
+    const refs: { el: Element; attr: string; key: string }[] = [];
+    for (const el of root.querySelectorAll('[src], [poster], [href]')) {
+      for (const attr of ['src', 'poster', 'href']) {
+        const value = el.getAttribute(attr);
+        if (value?.startsWith('assets/')) refs.push({ el, attr, key: `${slug}/${decodeURI(value.split(/[?#]/)[0])}` });
+      }
+    }
+    if (!refs.length) return;
+    const keys = [...new Set(refs.map((r) => r.key))];
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(keys, SIGNED_URL_SECONDS);
+    if (error) throw error;
+    const urls = new Map(data.map((d) => [d.path, d.signedUrl]));
+    for (const r of refs) {
+      const url = urls.get(r.key);
+      if (url) r.el.setAttribute(r.attr, url);
+    }
+  };
+
+  const start = async () => {
+    const slug = new URLSearchParams(location.search).get('slug');
+    if (!slug) return showError('No post given.');
+    if (!(await getSession())) {
+      location.replace('/private/');
+      return;
+    }
+    const { data, error } = await supabase
+      .from('private_posts')
+      .select('slug, title, description, date, updated, tags, html')
+      .eq('slug', slug)
+      .maybeSingle();
+    if (error) return showError(errorText(error));
+    if (!data) return showError('This post does not exist, or this account cannot read it.');
+    const post = data as Post;
+
+    document.title = document.title.replace(/^Private post/, post.title);
+    $('[data-title]').textContent = post.title;
+    if (post.description) {
+      $('[data-lead]').textContent = post.description;
+      $('[data-lead]').hidden = false;
+    }
+    const meta = [formatDate(post.date)];
+    if (post.updated) meta.push(`updated ${formatDate(post.updated)}`);
+    $('[data-meta]').textContent = meta.join(' · ');
+    if (post.tags.length) {
+      $('[data-tags]').replaceChildren(
+        ...post.tags.map((t) => {
+          const li = document.createElement('li');
+          li.textContent = `#${t}`;
+          return li;
+        }),
+      );
+      $('[data-tags-section]').hidden = false;
+    }
+
+    // The HTML is our own, written by the drypoint publish script, and only readable by us.
+    const template = document.createElement('template');
+    template.innerHTML = post.html ?? '';
+    const article = $('[data-body]');
+    article.replaceChildren(template.content);
+    await signAssets(article, post.slug);
+  };
+
+  start().catch((e) => showError(errorText(e)));
+</script>
+
+<style>
+  /* .btn and the flex rows set display, which would override the hidden attribute. */
+  [hidden] {
+    display: none !important;
+  }
+
+  .page-header {
+    padding: 2rem 0 0.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .note {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-hand);
+    font-size: 1.15rem;
+    color: var(--accent);
+    transform: rotate(-1.5deg);
+    transform-origin: left;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 5.5vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .lead {
+    margin: 0.75rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--muted);
+    max-width: var(--measure);
+  }
+
+  .meta {
+    margin: 1rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .side {
+    position: sticky;
+    top: 2rem;
+    display: grid;
+    gap: 2.5rem;
+    padding-left: 2rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .back {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  /* drypoint's article markup: figures, captions, videos and Shiki code (light colors inline, dark in --shiki-dark). */
+  .prose :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .prose :global(.ink-figure) {
+    margin: 2rem 0;
+  }
+
+  .prose :global(.ink-figure img),
+  .prose :global(.ink-figure video),
+  .prose :global(video) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  .prose :global(figcaption) {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .prose :global(.shiki),
+  .prose :global(.shiki span) {
+    background-color: var(--code-bg) !important;
+  }
+
+  :global(:root:not([data-theme='light'])) .prose :global(.shiki),
+  :global(:root:not([data-theme='light'])) .prose :global(.shiki span) {
+    color: var(--shiki-dark) !important;
+  }
+
+  @media (max-width: 52rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    .side {
+      position: static;
+      padding: 2rem 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

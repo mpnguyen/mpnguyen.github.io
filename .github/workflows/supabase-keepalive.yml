@@ -1,0 +1,21 @@
+name: Keep the private blog's Supabase awake
+
+# Free Supabase projects pause after 7 days without activity. A small query every 3 days keeps
+# /private/ working. The publishable key is public by design (it ships in the site's JavaScript).
+on:
+  schedule:
+    - cron: '17 3 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the database
+        run: |
+          curl --fail --silent --show-error -X POST \
+            'https://noxvodljurzkturaivpc.supabase.co/rest/v1/rpc/ping' \
+            -H 'apikey: sb_publishable_c-UlYcxAqHaX52hy3WjGww_5STZVxRc' \
+            -H 'Content-Type: application/json' -d '{}'

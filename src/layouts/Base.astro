@@ -14,6 +14,8 @@ interface Props {
   imageAlt?: string;
   /** Set for blog posts so link previews treat the page as an article. */
   article?: { published: Date; modified?: Date; tags?: string[] };
+  /** Keep the page out of search engines (the private blog). */
+  noindex?: boolean;
 }
 
 const {
@@ -24,6 +26,7 @@ const {
   imageHeight = image === '/og.png' ? 630 : undefined,
   imageAlt = `${profile.name}: I build frontends for LINE by day, and little things for my desk by night.`,
   article,
+  noindex = false,
 } = Astro.props;
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -66,6 +69,7 @@ const person = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${profile.name} · Blog`} href="/rss.xml" />
