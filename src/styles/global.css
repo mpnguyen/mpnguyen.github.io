@@ -78,7 +78,8 @@ body {
 .wrap {
   max-width: var(--page);
   margin: 0 auto;
-  padding: 0 1rem;
+  /* 20px on a phone, growing to 48px on wide screens */
+  padding: 0 clamp(1.25rem, 5vw, 3rem);
 }
 
 a {
