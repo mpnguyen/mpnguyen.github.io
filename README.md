@@ -31,4 +31,4 @@ them and their assets.
   "Continue" to read on that device. The code comes from the `device-code` Edge Function
   (`supabase/functions/device-code/`), so no custom email template or SMTP is needed.
 - **Keep-alive:** free Supabase projects pause after 7 idle days;
-  `.github/workflows/supabase-keepalive.yml` pings the database every 3 days.
+  `.github/workflows/supabase-keepalive.yml` reads a row from `public.keepalive` every day.
