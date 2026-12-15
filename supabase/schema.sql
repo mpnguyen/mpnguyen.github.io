@@ -58,12 +58,15 @@ create policy "readers can read private post assets"
   to authenticated
   using (bucket_id = 'private-posts' and public.is_private_reader());
 
--- Free projects pause after a week without activity. .github/workflows/supabase-keepalive.yml
--- calls this every few days with the publishable key; it reads nothing.
-create or replace function public.ping()
-returns text
-language sql
-stable
-set search_path = ''
-as $$ select 'pong'::text $$;
-grant execute on function public.ping() to anon;
+-- Free projects pause after a week without "sufficient activity"; a constant RPC did not count.
+-- .github/workflows/supabase-keepalive.yml reads this one-row table daily with the publishable key.
+create table if not exists public.keepalive (
+  id smallint primary key,
+  note text not null
+);
+alter table public.keepalive enable row level security;
+insert into public.keepalive (id, note) values (1, 'read daily by the keep-alive workflow')
+  on conflict (id) do nothing;
+revoke all on public.keepalive from anon, authenticated;
+grant select on public.keepalive to anon;
+create policy "anyone can read keepalive" on public.keepalive for select to anon using (true);
