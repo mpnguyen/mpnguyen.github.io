@@ -67,5 +67,6 @@ create table if not exists public.keepalive (
 alter table public.keepalive enable row level security;
 insert into public.keepalive (id, note) values (1, 'read daily by the keep-alive workflow')
   on conflict (id) do nothing;
+revoke all on public.keepalive from anon, authenticated;
 grant select on public.keepalive to anon;
 create policy "anyone can read keepalive" on public.keepalive for select to anon using (true);
