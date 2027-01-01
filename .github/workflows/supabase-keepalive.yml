@@ -1,11 +1,13 @@
 name: Keep the private blog's Supabase awake
 
 # Free Supabase projects pause after 7 days without "sufficient activity". A constant RPC did not
-# count, so this reads a real row from public.keepalive once a day. The publishable key is public
-# by design (it ships in the site's JavaScript) and can read only that table.
+# count, and neither did one read a day: the docs ask for "a few user requests to the database each
+# day". So this reads a real row from public.keepalive a few times, every 4 hours. The publishable
+# key is public by design (it ships in the site's JavaScript) and can read only that table.
+# https://supabase.com/docs/guides/platform/free-project-pausing
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 */4 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -16,9 +18,12 @@ jobs:
     steps:
       - name: Read a row from the database
         run: |
-          body=$(curl --fail --silent --show-error \
-            'https://noxvodljurzkturaivpc.supabase.co/rest/v1/keepalive?select=id,note' \
-            -H 'apikey: sb_publishable_c-UlYcxAqHaX52hy3WjGww_5STZVxRc')
-          echo "$body"
-          # An empty list means the row or its grant is gone: fail so the run shows red.
-          [ "$body" != "[]" ]
+          for i in 1 2 3; do
+            body=$(curl --fail --silent --show-error \
+              'https://noxvodljurzkturaivpc.supabase.co/rest/v1/keepalive?select=id,note' \
+              -H 'apikey: sb_publishable_c-UlYcxAqHaX52hy3WjGww_5STZVxRc')
+            echo "$body"
+            # An empty list means the row or its grant is gone: fail so the run shows red.
+            [ "$body" != "[]" ]
+            sleep 5
+          done
